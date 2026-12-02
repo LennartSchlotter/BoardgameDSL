@@ -34,6 +34,9 @@ def State.outcome (s : State) : Outcome :=
 def State.Legal (s : State) (i : Fin 9) : Prop :=
   s.outcome = .ongoing ∧ s.board i = none
 
+/--
+Berechnet Nachfolgezustand
+-/
 def State.apply (s : State) (i : Fin 9) : State :=
   { board := fun j => if j = i then some s.turn else s.board j
     turn  := s.turn.other }
@@ -100,3 +103,34 @@ theorem not_both_win {s : State} (h : Reachable s) :
     · have := hasLine_set (b := s'.board) (p := .O) (q := .X) (by decide)
         (by simpa [State.apply, ht] using hx')
       simp_all
+
+theorem apply_other_unchanged (s : State) (i j : Fin 9) (h : j ≠ i) :
+    (s.apply i).board j = s.board j := by
+  simp [State.apply, h]
+
+/-
+While in state "ongoing" there is a valid move possible
+-/
+theorem legal_move_possible (s : State) (h : s.outcome = .ongoing) :
+    ∃ i, s.Legal i := by
+  have hfull : full s.board = false := by
+    unfold State.outcome at h
+    by_cases hX : hasLine s.board Player.X = true
+    · simp [hX] at h
+    · by_cases hO : hasLine s.board Player.O = true
+      · simp [hX, hO] at h
+      · by_cases hFull : full s.board = true
+        · simp [hX, hO, hFull] at h
+        · simpa using hFull
+  have hnot : ¬ ∀ i : Fin 9, (s.board i).isSome = true := by
+    simpa [full] using hfull
+  obtain ⟨i, hi⟩ := Classical.not_forall.mp hnot
+  exact ⟨i, h, by simpa using hi⟩
+
+/-
+Run + Terminierung
+-/
+inductive Run : State → List (Fin 9) → Prop
+  | nil  : Run State.init []
+  | snoc {s : State} {tr : List (Fin 9)} {i : Fin 9} :
+      Run s tr → s.Legal i → Run (s.apply i) (tr ++ [i])
