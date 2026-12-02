@@ -3,6 +3,7 @@
 game TicTacToe
   players: X, O, abwechselnd
   board:   grid(3,3) -- Positionen, Nachbarschaft, lines(3) aus dem Konstruktor
+  lines: alle Geraden der Länge 3
   rule place(p):
     pre: empty(p)
     do: put(me, p)
@@ -18,7 +19,10 @@ check:
 ```
 game Mühle
   players: Weiß, Schwarz, abwechselnd
-  board: rings(3)
+  board:  ring(8) als R0, R1, R2     -- ungerichtet, innere Kanten inklusive
+          seam: R0[k] - R1[k] - R2[k] für k = 1,3,5,7
+  reserve: 9 pro Spieler
+  lines: je Ring (k, k+1, k+2) für gerade k; R0[k], R1[k], R2[k] für ungerade k -- 12 + 4
   state: hand(p) = 9,  control ∈ {play, must_remove}
 
   rule place(q):
@@ -47,17 +51,22 @@ check:
 ```
 game MÄDN
   players: 4, reihum
-  board: ring(40); je Spieler haus(4), ziel(4); start(p) = Ringfeld 10·Nr(p)
+  board:  ring(40) als R                              -- gerichtet
+          path(4) als Z[p], für jeden Spieler p       -- gerichtet
+          seam exit(p): R[10p + 39 mod 40] -> Z[p][0] -- nur Besitzer P
+  reserve:  4 pro Spieler
+            seam enter(p): reserve(p) -> R[10p]   -- nur Besitzer p
+  lines: keine
   state: roll ∈ {none, 1..6}
 
   chance roll_die:
     pre: roll = none
     do: roll := random(1..6)
     trace: Roll(me, roll)
-  rule enter(c):
-    pre: roll = 6, c ∈ haus(me), not mine(start(me))
+  rule enter:
+    pre: roll = 6, reserve(me) > 0, not mine(R[10*me])
     do: put(c, start(me)), fremde Figur dort ins Haus schlagen
-    trace: Enter(me, c)
+    trace: Enter(me)
   rule advance(c):
     pre: roll ≠ none, c auf Ring/Ziel, Ziel = c + roll erreichbar und nicht eigene Figur
     do: move(c, c + roll), ggf. schlagen
