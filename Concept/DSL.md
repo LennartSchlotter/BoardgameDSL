@@ -53,7 +53,7 @@ game MÄDN
   players: 4, reihum
   board:  ring(40) als R                              -- gerichtet
           path(4) als Z[p], für jeden Spieler p       -- gerichtet
-          seam exit(p): R[10p + 39 mod 40] -> Z[p][0] -- nur Besitzer P
+          seam exit(p): R[(10p + 39) mod 40] -> Z[p][0] -- nur Besitzer P
   reserve:  4 pro Spieler
             seam enter(p): reserve(p) -> R[10p]   -- nur Besitzer p
   lines: keine
