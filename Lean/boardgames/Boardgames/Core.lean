@@ -6,12 +6,12 @@ structure Game where
   Player  : Type
   init    : State
   toMove  : State → Player
-  ruleLegal   : State → Move → Prop
+  moveLegal   : State → Move → Prop
   apply   : State → Move → State
   outcome : State → Outcome Player
 
 def Game.Legal (g : Game) (s : g.State) (m : g.Move) : Prop :=
-  g.outcome s = .ongoing ∧ g.ruleLegal s m
+  g.outcome s = .ongoing ∧ g.moveLegal s m
 
 inductive Reachable (g : Game) : g.State → Prop
   | init : Reachable g g.init
