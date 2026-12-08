@@ -1,4 +1,9 @@
+/-!
+This Module contains the formal definition of the game Mühle
+-/
+
 namespace Mühle
+
 abbrev Pos := Fin 24
 
 /--

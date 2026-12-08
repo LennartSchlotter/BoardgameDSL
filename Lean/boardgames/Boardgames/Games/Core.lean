@@ -1,4 +1,6 @@
-inductive Outcome (P: Type) | win(p : P) | draw | ongoing
+namespace Core
+
+inductive CoreOutcome (P: Type) | win(p : P) | draw | ongoing
 
 structure Game where
   State   : Type
@@ -8,7 +10,7 @@ structure Game where
   toMove  : State → Player
   moveLegal   : State → Move → Prop
   apply   : State → Move → State
-  outcome : State → Outcome Player
+  outcome : State → CoreOutcome Player
 
 def Game.Legal (g : Game) (s : g.State) (m : g.Move) : Prop :=
   g.outcome s = .ongoing ∧ g.moveLegal s m

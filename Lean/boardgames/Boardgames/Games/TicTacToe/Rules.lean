@@ -1,3 +1,13 @@
+import Mathlib.Data.List.Basic
+import Mathlib.Data.Fintype.Basic
+import Mathlib.Data.Fintype.Card
+
+/-!
+This Module contains the formal definition of the game TicTacToe
+-/
+
+namespace TicTacToe
+
 inductive Player | X | O
   deriving DecidableEq, Repr
 
@@ -64,7 +74,8 @@ theorem outcome_ongoing {s : State} (h : s.outcome = .ongoing) :
     · simp_all
 
 /-
-Placing a player in an empty or occupied board position cannot destroy an existing winning line for another player
+Placing a player in an empty or occupied board position cannot destroy an existing winning line for
+another player
 -/
 theorem hasLine_set {b : Board} {i : Fin 9} {p q : Player} (hne : p ≠ q) :
     hasLine (fun j => if j = i then some p else b j) q = true →
@@ -92,8 +103,10 @@ Only one player can win
 theorem not_both_win {s : State} (h : Reachable s) :
     ¬ (hasLine s.board .X = true ∧ hasLine s.board .O = true) := by
   cases h with -- splits reachable into its two constructors
-  | init => simp [State.init, hasLine, lines] --Base case, unfolding the init/hasLine/lines and closes the goal as no lines
-  | @step s' i _ hl => --inductive step, a move from a prior reachable state leads to the current state
+  --Base case, unfolding the init/hasLine/lines and closes the goal as no lines
+  | init => simp [State.init, hasLine, lines]
+  --inductive step, a move from a prior reachable state leads to the current state
+  | @step s' i _ hl =>
     obtain ⟨hx, ho⟩ := outcome_ongoing hl.1
     rintro ⟨hx', ho'⟩
     cases ht : s'.turn

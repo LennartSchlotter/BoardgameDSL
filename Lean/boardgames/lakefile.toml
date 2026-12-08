@@ -1,7 +1,7 @@
-name = "DSL"
+name = "boardgames"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["DSL"]
+defaultTargets = ["Boardgames"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -15,4 +15,8 @@ scope = "leanprover-community"
 rev = "v4.36.0"
 
 [[lean_lib]]
-name = "DSL"
+name = "Boardgames"
+
+[[lean_exe]]
+name = "boardgames"
+root = "Main"

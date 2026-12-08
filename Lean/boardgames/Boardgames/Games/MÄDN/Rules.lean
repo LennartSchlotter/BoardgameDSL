@@ -1,4 +1,9 @@
+/-!
+This Module contains the formal definition of the game Mensch Ärgere Dich Nicht
+-/
+
 namespace Maedn
+
 abbrev Player := Fin 4
 abbrev Pos := Fin 56
 def pos (n : Nat) : Pos := ⟨n % 56, Nat.mod_lt _ (by decide)⟩
