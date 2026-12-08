@@ -23,7 +23,7 @@ example : ∀ p : Player, walk p 44 (start p) = none := by decide
 
 structure State where
   board : Pos → Option Player
-  home  : Player → Nat
+  reserve  : Player → Nat
   roll  : Option Nat
   turn  : Player
 

@@ -2,7 +2,7 @@ namespace Mühle
 abbrev Pos := Fin 24
 
 /--
-val / 8 => Der Ring  (1,2,3)
+val / 8 => Der Ring  (0,1,2)
 val % 8 => Die Position im Ring (0-7)
 
 Definitionen von Nachbarschaft
