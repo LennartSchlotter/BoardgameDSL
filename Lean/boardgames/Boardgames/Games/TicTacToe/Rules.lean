@@ -147,3 +147,46 @@ inductive Run : State → List (Fin 9) → Prop
   | nil  : Run State.init []
   | snoc {s : State} {tr : List (Fin 9)} {i : Fin 9} :
       Run s tr → s.Legal i → Run (s.apply i) (tr ++ [i])
+
+/--
+-> Invariante über die Spielverlaufsliste tr
+-> Ein Feld ist belegt, wenn es in TR vorkommt
+-> Daraus folgt, dass tr keine Dopplungen hat und es gibt nur 9 Felder
+-/
+theorem run_board {s : State} {tr : List (Fin 9)} (h : Run s tr) :
+    ∀ j, (s.board j).isSome = true ↔ j ∈ tr := by
+  induction h with
+  | nil => intro j; simp [State.init]
+  | @snoc s tr i hr hl ih =>
+    intro j
+    by_cases hj : j = i
+    · subst hj
+      rw [apply_sets]
+      simp
+    · rw [apply_other_unchanged s i j hj, ih j, List.mem_append]
+      simp [hj]
+
+theorem run_nodup {s : State} {tr : List (Fin 9)} (h : Run s tr) :
+    tr.Nodup := by
+  induction h with
+  | nil => exact List.nodup_nil
+  | @snoc s tr i hr hl ih =>
+    have hnone : (s.board i).isSome = false := by
+      simp [hl.2]
+    have hnotmem : i ∉ tr := by
+      intro hmem
+      have hsome : (s.board i).isSome = true := (run_board hr i).mpr hmem
+      simp [hnone] at hsome
+    rw [List.nodup_append]
+    refine ⟨ih, List.nodup_singleton i, ?_⟩
+    intro x hx y hy
+    simp? at hy
+    subst hy
+    intro hxeq
+    subst hxeq
+    exact hnotmem hx
+
+theorem run_length_le_nine {s : State} {tr : List (Fin 9)} (h : Run s tr) :
+    tr.length ≤ 9 := by
+  simpa using List.Nodup.length_le_card (run_nodup h)
+

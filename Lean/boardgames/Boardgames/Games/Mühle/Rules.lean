@@ -1,3 +1,5 @@
+import Mathlib.Tactic.Push
+
 /-!
 This Module contains the formal definition of the game Mühle
 -/
@@ -11,7 +13,7 @@ val / 8 => Der Ring  (0,1,2)
 val % 8 => Die Position im Ring (0-7)
 
 Definitionen von Nachbarschaft
-- Selber Ring:direkt nebeneinander
+- Selber Ring: direkt nebeneinander
 - Selbe Achse, mit ungeradem Index, benachbarte Ringe
 -/
 def adjacent (a b : Pos) : Bool :=
@@ -25,7 +27,6 @@ Alle 16 dreierreihen plus 4 Verbindungsachsen
 def mills : List (Pos × Pos × Pos) :=
   [(0,1,2),(2,3,4),(4,5,6),(6,7,0), (8,9,10),(10,11,12),(12,13,14),(14,15,8),
    (16,17,18),(18,19,20),(20,21,22),(22,23,16), (1,9,17),(3,11,19),(5,13,21),(7,15,23)]
-example : mills.length = 16 := by decide -- verifiziere, dass 16 Mühlen
 
 inductive Player | white | black  deriving DecidableEq, Repr
 
@@ -33,7 +34,12 @@ def Player.other : Player → Player
   | .white => .black
   | .black => .white
 
-inductive Move | place (q : Pos) | slide (a b : Pos) | jump (a b : Pos) | remove (q : Pos)
+inductive Move
+  | place (q : Pos)
+  | slide (a b : Pos)
+  | jump (a b : Pos)
+  | remove (q : Pos)
+  deriving DecidableEq, Repr
 
 inductive Outcome
   | ongoing
@@ -41,9 +47,9 @@ inductive Outcome
 deriving DecidableEq, Repr
 
 structure State where
-  board      : Pos → Option Player
-  hand       : Player → Nat
-  turn       : Player
+  board : Pos → Option Player
+  hand : Player → Nat
+  turn : Player
   mustRemove : Bool
 
 def onBoardCount (board : Pos → Option Player) (p : Player) : Nat :=
@@ -130,3 +136,48 @@ def State.apply (s : State) : Move → State
   | .remove q =>
       { board := setCell s.board q none, hand := s.hand,
         turn := s.turn.other, mustRemove := false }
+
+def allPositions : List Pos := List.finRange 24
+
+
+/--
+Statische Datentests
+-/
+-- Es gibt 16 Mühlen
+example : mills.length = 16 := by decide
+
+-- Jede der 24 Positionen liegt in genau 2 Mühlen
+example : (List.finRange 24).all (fun q =>
+    (mills.filter fun (x, y, z) => q == x || q == y || q == z).length == 2) = true := by
+  decide
+
+-- Nachbarschaft ist symmetrisch
+theorem adjacent_symm : ∀ (a b : Pos), adjacent a b = adjacent b a := by
+  decide
+
+
+/--
+Disjunktheit der Regeln
+Zwei verschiedene Zugarten können in demselben Zustand s nie gleichzeitig erlaubt sein
+Die Paare widersprechen sich jeweils in s.mustRemove, s.hand s.turn oder onBoardCount s.board s.turn
+-/
+theorem ruleLegal_same_kind {s : State} {m₁ m₂ : Move} (h₁ : s.RuleLegal m₁) (h₂ : s.RuleLegal m₂) :
+    m₁.ctorIdx = m₂.ctorIdx := by
+  cases m₁ <;> cases m₂ <;> simp only [State.RuleLegal] at h₁ h₂
+  · rfl
+  · rcases h₁ with ⟨_, hh1, _⟩; rcases h₂ with ⟨_, hh2, _⟩; omega
+  · rcases h₁ with ⟨_, hh1, _⟩; rcases h₂ with ⟨_, hh2, _⟩; omega
+  · rcases h₁ with ⟨hr1, _, _⟩; rcases h₂ with ⟨hr2, _, _⟩; simp_all
+  · rcases h₁ with ⟨_, hh1, _⟩; rcases h₂ with ⟨_, hh2, _⟩; omega
+  · rfl
+  · rcases h₁ with ⟨_, _, hc1, _⟩; rcases h₂ with ⟨_, _, hc2, _⟩; omega
+  · rcases h₁ with ⟨hr1, _, _⟩; rcases h₂ with ⟨hr2, _, _⟩; simp_all
+  · rcases h₁ with ⟨_, hh1, _⟩; rcases h₂ with ⟨_, hh2, _⟩; omega
+  · rcases h₁ with ⟨_, _, hc1, _⟩; rcases h₂ with ⟨_, _, hc2, _⟩; omega
+  · rfl
+  · rcases h₁ with ⟨hr1, _, _⟩; rcases h₂ with ⟨hr2, _, _⟩; simp_all
+  · rcases h₁ with ⟨hr1, _, _⟩; rcases h₂ with ⟨hr2, _, _⟩; simp_all
+  · rcases h₁ with ⟨hr1, _, _⟩; rcases h₂ with ⟨hr2, _, _⟩; simp_all
+  · rcases h₁ with ⟨hr1, _, _⟩; rcases h₂ with ⟨hr2, _, _⟩; simp_all
+  · rfl
+
