@@ -2,6 +2,10 @@
 ## Folder Structure
 
 ## Build
+```
+lake clean
+lake build
+```
 
 ## Run
 
