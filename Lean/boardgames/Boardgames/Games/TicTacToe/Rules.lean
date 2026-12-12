@@ -185,7 +185,7 @@ theorem run_nodup {s : State} {tr : List (Fin 9)} (h : Run s tr) :
     rw [List.nodup_append]
     refine ⟨ih, List.nodup_singleton i, ?_⟩
     intro x hx y hy
-    simp at hy
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
     subst hy
     intro hxeq
     subst hxeq
@@ -202,4 +202,4 @@ theorem finished_after_nine {s : State} {tr : List (Fin 9)}
   have bound := run_length_le_nine (Core.Run.snoc h hi)
   simp [hlen] at bound
 
-/-
+end TicTacToe
