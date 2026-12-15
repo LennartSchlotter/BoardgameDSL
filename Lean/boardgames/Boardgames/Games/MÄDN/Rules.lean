@@ -114,7 +114,7 @@ def State.apply (s : State) : Move → State
       | some t => let (b, r) := s.land (setCell s.board q none) t; s.finish b r
       | none   => s
 
-/--
+/-
 Beweise
 - Datentest
 - Vertrag von apply
