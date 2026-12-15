@@ -151,6 +151,28 @@ theorem legal_move_possible (s : State) (h : s.outcome = .ongoing) :
 instance : Core.DeadlockFree State where
   progress s _ h := legal_move_possible s h
 
+def State.legalMoves (s : State) : List (Fin 9) :=
+  if s.outcome = .ongoing then
+    (List.finRange 9).filter fun i => (s.board i).isNone
+  else []
+
+instance : Core.MoveGenerator State (Fin 9) where
+  legalMoves := State.legalMoves
+
+theorem legalMoves_iff (s : State) (i : Fin 9) :
+    i ∈ s.legalMoves ↔ s.Legal i := by
+  change i ∈ s.legalMoves ↔ s.outcome = .ongoing ∧ s.board i = none
+  by_cases h : s.outcome = .ongoing <;> simp [State.legalMoves, h]
+
+instance : Core.CorrectMoveGenerator State where
+  correct := legalMoves_iff
+
+example : (Core.execute State.init [0, 3, 1, 4, 2]).map State.outcome = some (.win .X) := by
+  decide
+
+example : Core.execute State.init [0, 0] = none := by decide
+example : Core.execute State.init [0, 3, 1, 4, 2, 5] = none := by decide
+
 /--
 -> Invariante über die Spielverlaufsliste tr
 -> Ein Feld ist belegt, wenn es in TR vorkommt
