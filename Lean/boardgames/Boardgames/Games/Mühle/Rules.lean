@@ -1,3 +1,4 @@
+import Boardgames.Games.Core
 import Mathlib.Tactic.Push
 
 /-!
@@ -41,10 +42,7 @@ inductive Move
   | remove (q : Pos)
   deriving DecidableEq, Repr
 
-inductive Outcome
-  | ongoing
-  | win (winner: Player)
-deriving DecidableEq, Repr
+abbrev Outcome := Core.CoreOutcome Player
 
 structure State where
   board : Pos → Option Player
@@ -96,8 +94,6 @@ def State.outcome (s : State) : Outcome :=
   else if bHand == 0 && bBoard < 3 then .win .white
   else .ongoing
 
-def State.Legal (s : State) (m : Move) : Prop := s.outcome = .ongoing ∧ s.RuleLegal m
-
 def setCell (b : Pos → Option Player) (q : Pos) (v : Option Player) : Pos → Option Player :=
   fun j => if j = q then v else b j
 
@@ -136,6 +132,15 @@ def State.apply (s : State) : Move → State
   | .remove q =>
       { board := setCell s.board q none, hand := s.hand,
         turn := s.turn.other, mustRemove := false }
+
+instance : Core.Game State Move Player where
+  init := State.init
+  toMove := State.turn
+  moveLegal := State.RuleLegal
+  apply := State.apply
+  outcome := State.outcome
+
+abbrev State.Legal (s : State) (m : Move) := Core.Game.Legal s m
 
 def allPositions : List Pos := List.finRange 24
 
