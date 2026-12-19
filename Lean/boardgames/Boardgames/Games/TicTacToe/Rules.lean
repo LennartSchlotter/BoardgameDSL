@@ -58,8 +58,6 @@ abbrev State.Legal (s : State) (i : Fin 9) := Core.Game.Legal s i
 abbrev Reachable (s : State) := Core.Reachable s
 abbrev Run (s : State) (tr : List (Fin 9)) := Core.Run s tr
 
-/-! ## 3. Züge aufzählen -/
-
 def State.legalMoves (s : State) : List (Fin 9) :=
   if s.outcome = .ongoing then
     (List.finRange 9).filter fun i => (s.board i).isNone
